@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796129272499,
+      "tag": "0000_pause_recurring_background_scans",
+      "breakpoints": true
+    }
+  ]
+}

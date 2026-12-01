@@ -2087,19 +2087,31 @@ Deno.serve(async (req) => {
 
     console.log(`Scan ${scanRun.id} complete: ${inserted.length} mentions saved, ${negPct}% negative, ${critCount} high/critical`);
 
-    // ── 13a. Fire-and-forget detect-narratives for a thorough narrative pass ─
-    // (run-scan already does inline clustering above, but detect-narratives
-    //  does a deeper analysis pass — run async so it doesn't block the response)
+    // ── 13a. Fire-and-forget post-scan analysis ─────────────────────────────
+    // Recurring schedules are disabled, so manual scans trigger these checks
+    // themselves without keeping the database awake between scans.
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const functionKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_ANON_KEY")!;
+
+    // run-scan already does inline clustering above, but detect-narratives
+    // does a deeper analysis pass when new mentions were saved.
     if (inserted.length > 0) {
-      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-      const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
       fetch(`${supabaseUrl}/functions/v1/detect-narratives`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${anonKey}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${functionKey}` },
         body: JSON.stringify({ org_id: parsedOrg }),
         signal: AbortSignal.timeout(5000), // don't wait — just kick it off
       }).catch(() => { /* noop */ }); // fully non-blocking
     }
+
+    fetch(`${supabaseUrl}/functions/v1/check-spikes`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${functionKey}` },
+      body: JSON.stringify({ org_id: parsedOrg }),
+      signal: AbortSignal.timeout(5000),
+    }).catch((spikeErr: unknown) => {
+      console.warn("On-demand spike check failed:", (spikeErr as Error).message);
+    });
 
     // ── 13. Return success ─────────────────────────────────────────────────
     return json({
