@@ -145,7 +145,7 @@ export default function IncidentFormDialog({ open, onOpenChange, onSaved, editDa
       }
       onSaved();
       onOpenChange(false);
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setSaving(false);

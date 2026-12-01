@@ -63,7 +63,7 @@ export default function ResponseEfficacyPanel({ incidentId }: Props) {
       setForm({ response_type: "statement", title: "", content_url: "", content_preview: "", published_at: new Date().toISOString().slice(0, 16) });
       refetch();
     } catch (e: unknown) {
-      toast({ title: "Error", description: e.message, variant: "destructive" });
+      toast({ title: "Error", description: e instanceof Error ? e.message : "Failed to log response", variant: "destructive" });
     } finally { setSaving(false); }
   }
 

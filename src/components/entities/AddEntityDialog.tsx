@@ -60,11 +60,11 @@ interface EntityForm {
 }
 
 const DEFAULT_FORM: EntityForm = {
-  platform: "unknown", url: "", handle: "", display_name: "", notes: "",
-  reason_added: "", monitoring_intent: "", source_type: "unknown",
+  platform: "any", url: "", handle: "", display_name: "", notes: "",
+  reason_added: "", monitoring_intent: "", source_type: "any",
   risk_type: "none", severity: "low", status: "active",
-  credibility: "unverified", relationship_to_brand: "unknown",
-  ownership_type: "unknown", action_recommendation: "",
+  credibility: "unverified", relationship_to_brand: "any",
+  ownership_type: "any", action_recommendation: "",
   claimed_affiliation: "", actual_affiliation: "", tags: [],
   watch_keywords: "", alert_enabled: false, evidence_links: [],
   known_aliases: "", ai_suggested_type: "", ai_suggested_risk: "",
@@ -90,7 +90,7 @@ function detectPlatformFromUrl(url: string): string {
   if (u.includes("linkedin.com")) return "linkedin";
   if (u.includes("discord.gg") || u.includes("discord.com/invite")) return "discord";
   if (u.startsWith("http")) return "website";
-  return "unknown";
+  return "any";
 }
 
 interface Props {
@@ -110,7 +110,7 @@ export default function AddEntityDialog({ open, onOpenChange, onSaved }: Props) 
   const [tagInput, setTagInput] = useState("");
   const [evidenceInput, setEvidenceInput] = useState({ url: "", label: "", note: "" });
 
-  const set = (k: keyof EntityForm, v: unknown) => setForm(prev => ({ ...prev, [k]: v }));
+  const set = (k: keyof EntityForm, v: any) => setForm(prev => ({ ...prev, [k]: v }));
 
   // Reset on close
   useEffect(() => {
@@ -127,18 +127,11 @@ export default function AddEntityDialog({ open, onOpenChange, onSaved }: Props) 
   const handleUrlChange = (val: string) => {
     set("url", val);
     const detected = detectPlatformFromUrl(val);
-    if (detected !== "unknown") set("platform", detected);
+    if (detected !== "any") set("platform", detected);
     // Extract handle from URL
     const handleMatch = val.match(/(?:twitter\.com|x\.com|instagram\.com|tiktok\.com\/@)\/(@?[\w._-]+)/);
     if (handleMatch) set("handle", handleMatch[1].replace("@", ""));
   };
-
-  // Enrich on step 1 mount
-  useEffect(() => {
-    if (step !== 1 || !form.url || enrichDone) return;
-    runEnrich();
-   
-  }, [step, form.url, enrichDone, runEnrich]);
 
   const runEnrich = async () => {
     if (!form.url) { setEnrichDone(true); return; }
@@ -170,8 +163,14 @@ export default function AddEntityDialog({ open, onOpenChange, onSaved }: Props) 
     setEnrichDone(true);
   };
 
+  // Enrich on step 1 mount
+  useEffect(() => {
+    if (step !== 1 || !form.url || enrichDone) return;
+    runEnrich();
+  }, [step, form.url, enrichDone, runEnrich]);
+
   const acceptAiSuggestions = () => {
-    if (form.ai_suggested_type && form.ai_suggested_type !== "unknown") set("source_type", form.ai_suggested_type);
+    if (form.ai_suggested_type && form.ai_suggested_type !== "any") set("source_type", form.ai_suggested_type);
     if (form.ai_suggested_risk && form.ai_suggested_risk !== "none") set("risk_type", form.ai_suggested_risk);
     toast({ title: "AI suggestions applied" });
   };
@@ -201,7 +200,7 @@ export default function AddEntityDialog({ open, onOpenChange, onSaved }: Props) 
     if (!currentOrg) return;
     setSaving(true);
     try {
-      const payload: unknown = {
+      const payload: any = {
         org_id: currentOrg.id,
         platform: form.platform,
         url: form.url || null,
@@ -237,7 +236,7 @@ export default function AddEntityDialog({ open, onOpenChange, onSaved }: Props) 
         audit_log: [{ action: "created", at: new Date().toISOString(), by: "user" }],
       };
 
-      const { data: inserted, error } = await (supabase as unknown)
+      const { data: inserted, error } = await (supabase as any)
         .from("entity_records")
         .insert(payload)
         .select("id")
@@ -255,7 +254,7 @@ export default function AddEntityDialog({ open, onOpenChange, onSaved }: Props) 
       toast({ title: "Entity added", description: form.display_name || form.handle || form.url || "New entity created" });
       onSaved();
       onOpenChange(false);
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Save failed", description: err.message, variant: "destructive" });
     } finally {
       setSaving(false);
@@ -336,7 +335,7 @@ export default function AddEntityDialog({ open, onOpenChange, onSaved }: Props) 
               <Label className="text-xs text-muted-foreground mb-1.5 block">Profile URL</Label>
               <Input value={form.url} onChange={e => handleUrlChange(e.target.value)}
                 placeholder="https://x.com/example — auto-detects platform" className="bg-muted border-border" />
-              {form.url && form.platform !== "unknown" && (
+              {form.url && form.platform !== "any" && (
                 <p className="text-[10px] text-emerald-400 mt-1 flex items-center gap-1">
                   <CheckCircle2 className="h-3 w-3" /> Platform detected: {platformObj?.label}
                 </p>
@@ -433,8 +432,8 @@ export default function AddEntityDialog({ open, onOpenChange, onSaved }: Props) 
                       <div key={flag} className="flex items-start gap-2 text-xs text-muted-foreground">
                         <div className="w-1.5 h-1.5 rounded-full bg-red-400 mt-1 flex-shrink-0" />
                         <span>{RISK_FLAG_LABELS[flag] || toLabel(flag)}</span>
-                        {(form.risk_flags as unknown)[`${flag}_reason`] && (
-                          <span className="text-red-400/70">— {(form.risk_flags as unknown)[`${flag}_reason`]}</span>
+                        {(form.risk_flags as any)[`${flag}_reason`] && (
+                          <span className="text-red-400/70">— {(form.risk_flags as any)[`${flag}_reason`]}</span>
                         )}
                       </div>
                     ))}

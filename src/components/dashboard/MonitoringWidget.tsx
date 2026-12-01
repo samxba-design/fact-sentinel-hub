@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Bell, BellRing, Settings2, ChevronRight, AlertTriangle, TrendingUp, Siren, Zap, Activity, Pause, Play } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrg } from "@/contexts/OrgContext";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,7 +27,7 @@ interface ScheduleInfo {
   quiet_hours_end: number | null;
 }
 
-const ALERT_ICONS: Record<string, unknown> = {
+const ALERT_ICONS: Record<string, LucideIcon> = {
   mention_spike: TrendingUp,
   negative_spike: AlertTriangle,
   critical_mention: Siren,
@@ -202,7 +203,7 @@ export default function MonitoringWidget() {
             const color = ALERT_COLORS[alert.type] || "text-primary";
             const label = ALERT_LABELS[alert.type] || alert.type.replace(/_/g, " ");
             const link = buildAlertLink(alert);
-            const payload = alert.payload as unknown || { /* noop */ };
+            const payload = alert.payload as any || { /* noop */ };
             return (
               <div
                 key={alert.id}

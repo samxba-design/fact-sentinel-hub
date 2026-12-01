@@ -35,7 +35,7 @@ const REGION_COORDS: Record<string, { lat: number; lng: number; label: string }>
   australia:      { lng: 133,   lat: -25,  label: "Australia" },
 };
 
-function inferRegion(mention: unknown): string | null {
+function inferRegion(mention: any): string | null {
   const text = (
     (mention.content || "") + " " +
     (mention.source || "") + " " +
@@ -70,7 +70,7 @@ export default function ThreatMapPage() {
   const { currentOrg } = useOrg();
   const [loading, setLoading] = useState(true);
   const [regions, setRegions] = useState<RegionData[]>([]);
-  const [unknownCount, setUnknownCount] = useState(0);
+  const [anyCount, setUnknownCount] = useState(0);
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<RegionData | null>(null);
   const [zoom, setZoom] = useState(1.4);
@@ -91,13 +91,13 @@ export default function ThreatMapPage() {
       .then(({ data }) => {
         const items = data || [];
         const regionMap: Record<string, { total: number; negative: number; critical: number }> = { /* noop */ };
-        let unknownGlobal = 0;
+        let anyGlobal = 0;
 
         items.forEach(m => {
           const r = inferRegion(m);
           if (r === null) {
-            unknownGlobal++;
-            return; // skip null — unknown/global, don't plot on map
+            anyGlobal++;
+            return; // skip null — any/global, don't plot on map
           }
           if (!regionMap[r]) regionMap[r] = { total: 0, negative: 0, critical: 0 };
           regionMap[r].total++;
@@ -115,7 +115,7 @@ export default function ThreatMapPage() {
           .sort((a, b) => b.total - a.total);
 
         setRegions(result);
-        setUnknownCount(unknownGlobal);
+        setUnknownCount(anyGlobal);
         setLoading(false);
       });
   }, [currentOrg]);
@@ -190,7 +190,7 @@ export default function ThreatMapPage() {
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
             <Globe className="h-4 w-4 text-muted-foreground" /> Unknown / Global
           </div>
-          <div className="text-2xl font-bold text-muted-foreground">{loading ? "—" : unknownCount}</div>
+          <div className="text-2xl font-bold text-muted-foreground">{loading ? "—" : anyCount}</div>
         </Card>
       </div>
 
@@ -237,9 +237,9 @@ export default function ThreatMapPage() {
                 <Graticule stroke="#1f2937" strokeWidth={0.3} />
 
                 {/* Countries */}
-                <Geographies geography={GEO_URL} onError={() => setMapError(true)}>
+                <Geographies geography={GEO_URL}>
                   {({ geographies }) =>
-                    geographies.map(geo => (
+                    geographies.map((geo: any) => (
                       <Geography
                         key={geo.rsmKey}
                         geography={geo}

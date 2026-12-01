@@ -42,7 +42,7 @@ export default function SourceCredibilityWidget() {
       if (data?.error) throw new Error(data.error);
       setScores(data?.scores || []);
       setLoaded(true);
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Scoring failed", description: err.message, variant: "destructive" });
     } finally {
       setLoading(false);
@@ -53,7 +53,7 @@ export default function SourceCredibilityWidget() {
     high: "text-sentinel-emerald",
     medium: "text-sentinel-amber",
     low: "text-sentinel-red",
-    unknown: "text-muted-foreground",
+    any: "text-muted-foreground",
   };
 
   const riskBadgeColors: Record<string, string> = {
@@ -102,7 +102,7 @@ export default function SourceCredibilityWidget() {
           {scores.map(s => (
             <div key={s.domain} className="flex items-center gap-3 p-3 rounded-lg border border-border hover:border-primary/20 transition-colors">
               <div className="shrink-0 w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-                <span className={`text-sm font-bold font-mono ${credColors[s.credibility_label] || credColors.unknown}`}>
+                <span className={`text-sm font-bold font-mono ${credColors[s.credibility_label] || credColors.any}`}>
                   {s.credibility_score}
                 </span>
               </div>

@@ -220,7 +220,7 @@ export default function SourceConnectionsTab() {
       });
       setExpandedGuide(null);
       await fetchKeys();
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error saving keys", description: err.message, variant: "destructive" });
     } finally {
       setSaving(null);
@@ -236,7 +236,7 @@ export default function SourceConnectionsTab() {
       if (error) throw error;
       toast({ title: `${provider.label} disconnected` });
       await fetchKeys();
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setDeleting(null);

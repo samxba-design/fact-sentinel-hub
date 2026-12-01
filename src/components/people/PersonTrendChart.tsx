@@ -25,12 +25,12 @@ const SENTIMENT_COLORS: Record<string, string> = {
   mixed: "hsl(35, 92%, 50%)",
 };
 
-const CustomTooltip = ({ active, payload, label }: unknown) => {
+const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-popover border border-border rounded-lg p-2 shadow-lg text-xs">
       <p className="text-muted-foreground mb-1">{label}</p>
-      {payload.map((p: unknown) => (
+      {payload.map((p: any) => (
         <p key={p.dataKey} style={{ color: p.color || p.fill }} className="font-medium">
           {p.name}: {p.value}
         </p>

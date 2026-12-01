@@ -47,7 +47,7 @@ export default function TestimonialRequest() {
       }
 
       // Insert into dedicated testimonials table (not mentions — keeps sentiment data clean)
-      const { error } = await supabase.from("testimonials").insert({
+      const { error } = await (supabase as any).from("testimonials").insert({
         org_id: org.id,
         submitter_name: form.author_name,
         submitter_role: form.author_title || null,
@@ -56,12 +56,12 @@ export default function TestimonialRequest() {
         rating: rating > 0 ? rating : null,
         status: "pending",
         source_slug: slug || null,
-      } as unknown);
+      } as any);
 
       if (error) throw error;
 
       setSubmitted(true);
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Submission failed", description: err.message, variant: "destructive" });
     } finally {
       setSubmitting(false);

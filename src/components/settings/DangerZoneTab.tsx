@@ -73,7 +73,7 @@ export default function DangerZoneTab() {
         title: "Data reset complete",
         description: "All mentions, scans, incidents, narratives, escalations, and alerts have been cleared. Your keywords, sources, and settings are untouched.",
       });
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error resetting data", description: err.message, variant: "destructive" });
     } finally {
       setResetting(false);

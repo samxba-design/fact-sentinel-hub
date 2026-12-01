@@ -7,13 +7,14 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Key, Plus, X, Loader2, Info } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrg } from "@/contexts/OrgContext";
 import { useToast } from "@/hooks/use-toast";
 import InfoTooltip from "@/components/InfoTooltip";
 
 // Re-use TabInfoBanner from parent (inline here)
-function TabInfoBanner({ icon: Icon, title, children }: { icon: unknown; title: string; children: React.ReactNode }) {
+function TabInfoBanner({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-3 p-4 rounded-lg bg-primary/5 border border-primary/15">
       <Icon className="h-4 w-4 text-primary shrink-0 mt-0.5" />

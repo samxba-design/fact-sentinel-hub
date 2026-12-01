@@ -379,7 +379,7 @@ function ContactFormDialog({ open, onOpenChange, onSaved, editData }: {
       }
       onSaved();
       onOpenChange(false);
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setSaving(false);

@@ -15,7 +15,7 @@ async function extractPdfText(file: File): Promise<string> {
     const page = await pdf.getPage(i);
     const textContent = await page.getTextContent();
     const pageText = textContent.items
-      .map((item: unknown) => item.str)
+      .map(item => ('str' in item ? item.str : ''))
       .join(' ');
     pages.push(pageText);
   }
@@ -63,7 +63,7 @@ const PdfUploader: React.FC<PdfUploaderProps> = ({
         onTextExtracted(text, file.name);
         setFileName(file.name);
       } catch (err: unknown) {
-        setError(err.message || 'Failed to extract text from PDF.');
+        setError(err instanceof Error ? err.message : 'Failed to extract text from PDF.');
         setFileName(null);
       } finally {
         setIsProcessing(false);

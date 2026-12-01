@@ -48,7 +48,7 @@ export default function TopicWatchDetailPage() {
   const saveKeywords = async () => {
     if (!id) return;
     setSavingQuery(true);
-    const { error } = await supabase.from("topic_watches").update({ query: editedQuery }).eq("id", id);
+    const { error } = await (supabase as any).from("topic_watches").update({ query: editedQuery }).eq("id", id);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
@@ -192,7 +192,7 @@ export default function TopicWatchDetailPage() {
         <ThreatResearchPanel
           text={watch.description ?? watch.query}
           watchId={watch.id}
-          initialData={(watch as unknown).research_data ?? undefined}
+          initialData={(watch as any).research_data ?? undefined}
         />
       </div>
     </div>

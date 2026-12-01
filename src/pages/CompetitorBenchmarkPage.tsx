@@ -41,12 +41,12 @@ const COLORS = [
   "hsl(190, 90%, 50%)",
 ];
 
-const CustomTooltip = ({ active, payload, label }: unknown) => {
+const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-popover border border-border rounded-lg p-2 shadow-lg text-xs">
       <p className="text-muted-foreground mb-1">{label}</p>
-      {payload.map((p: unknown) => (
+      {payload.map((p: any) => (
         <p key={p.dataKey} style={{ color: p.color || p.stroke }} className="font-medium">
           {p.name}: {p.value}
         </p>
@@ -61,13 +61,6 @@ export default function CompetitorBenchmarkPage() {
   const [competitors, setCompetitors] = useState<CompetitorData[]>([]);
   const [orgData, setOrgData] = useState<CompetitorData | null>(null);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!currentOrg) return;
-    loadBenchmarkData();
-   
-   
-  }, [currentOrg, loadBenchmarkData]);
 
   const loadBenchmarkData = async () => {
     if (!currentOrg) return;
@@ -120,7 +113,7 @@ export default function CompetitorBenchmarkPage() {
       dayTemplate[format(subDays(now, i), "MMM dd")] = 0;
     }
 
-    const buildData = (name: string, matched: unknown[]): CompetitorData => {
+    const buildData = (name: string, matched: any[]): CompetitorData => {
       const total = matched.length || 1;
       const neg = matched.filter(m => m.sentiment_label === "negative").length;
       const pos = matched.filter(m => m.sentiment_label === "positive").length;
@@ -161,12 +154,19 @@ export default function CompetitorBenchmarkPage() {
     setLoading(false);
   };
 
+  useEffect(() => {
+    if (!currentOrg) return;
+    loadBenchmarkData();
+  }, [currentOrg, loadBenchmarkData]);
+
+  const allNames = orgData ? [orgData.name, ...competitors.map(c => c.name)] : [];
+
   // Combined volume chart data
   const volumeChartData = useMemo(() => {
     if (!orgData) return [];
     const days = Object.keys(orgData.volumeByDay);
     return days.map(day => {
-      const row: unknown = { date: day, [orgData.name]: orgData.volumeByDay[day] };
+      const row: any = { date: day, [orgData.name]: orgData.volumeByDay[day] };
       competitors.forEach(c => {
         row[c.name] = c.volumeByDay[day] || 0;
       });
@@ -194,7 +194,7 @@ export default function CompetitorBenchmarkPage() {
   const sovChartData = useMemo(() => {
     if (!orgData || allNames.length === 0) return [];
     return Object.keys(orgData.volumeByDay).map(day => {
-      const row: unknown = { date: day };
+      const row: any = { date: day };
       allNames.forEach(name => {
         const d = name === orgData.name ? orgData : competitors.find(c => c.name === name);
         row[name] = d?.volumeByDay[day] || 0;
@@ -356,7 +356,7 @@ export default function CompetitorBenchmarkPage() {
                     return (
                       <div className="bg-popover border border-border rounded-lg p-2.5 shadow-lg text-xs space-y-1">
                         <p className="text-muted-foreground font-medium">{label}</p>
-                        {payload.map((p: unknown) => (
+                        {payload.map((p: any) => (
                           <p key={p.name} style={{ color: p.color }} className="font-medium">
                             {p.name}: {Math.round(p.value * 100)}%
                           </p>

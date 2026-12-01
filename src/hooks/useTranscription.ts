@@ -181,7 +181,7 @@ export function useTranscription(audioStream: MediaStream | null) {
       } catch (err: unknown) {
         setState((prev) => ({
           ...prev,
-          error: `Failed to start: ${err.message}`,
+          error: `Failed to start: ${err instanceof Error ? err.message : "unknown error"}`,
           isListening: false,
         }));
       }

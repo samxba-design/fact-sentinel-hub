@@ -158,7 +158,7 @@ export default function AddMentionDialog({ open, onOpenChange, onCreated }: AddM
       }
       setAiExtracted(true);
       toast({ title: "Content extracted", description: "Review the details below and edit before saving." });
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Extraction failed", description: err.message, variant: "destructive" });
     } finally {
       setExtracting(false);
@@ -208,7 +208,7 @@ export default function AddMentionDialog({ open, onOpenChange, onCreated }: AddM
       resetForm();
       onOpenChange(false);
       onCreated?.();
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setSaving(false);

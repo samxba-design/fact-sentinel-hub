@@ -9,6 +9,7 @@ import {
   BookOpen, Brain, Loader2, CheckCircle2, AlertTriangle,
   Users, MessageSquare, Shield, Clock, Copy, RefreshCw,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import InfoTooltip from "@/components/InfoTooltip";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrg } from "@/contexts/OrgContext";
@@ -33,7 +34,7 @@ interface PlaybookData {
   estimatedDuration: string;
 }
 
-const categoryIcons: Record<string, unknown> = {
+const categoryIcons: Record<string, LucideIcon> = {
   immediate: AlertTriangle,
   communication: MessageSquare,
   monitoring: Shield,

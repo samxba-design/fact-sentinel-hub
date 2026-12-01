@@ -24,7 +24,7 @@ interface Person {
   name: string;
   titles: string[] | null;
   follower_count: number | null;
-  handles: unknown;
+  handles: any;
   links: string[] | null;
 }
 
@@ -51,7 +51,7 @@ const SENTIMENT_COLORS: Record<string, string> = {
   mixed: "hsl(35, 92%, 50%)",
 };
 
-const CustomTooltip = ({ active, payload, label }: unknown) => {
+const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-popover border border-border rounded-lg p-2 shadow-lg text-xs">
@@ -84,7 +84,7 @@ export default function PersonDetailPage() {
     setPerson(personRes.data as Person | null);
     setOrgPerson(orgPersonRes.data as OrgPerson | null);
 
-    const mentionIds = (linksRes.data || []).map((l: unknown) => l.mention_id);
+    const mentionIds = (linksRes.data || []).map((l: any) => l.mention_id);
     if (mentionIds.length > 0) {
       const { data } = await supabase
         .from("mentions")

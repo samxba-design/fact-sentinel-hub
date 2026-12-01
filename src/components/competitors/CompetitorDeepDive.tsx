@@ -42,12 +42,12 @@ const COLORS = [
   "hsl(280, 67%, 55%)",
 ];
 
-const CustomTooltip = ({ active, payload, label }: unknown) => {
+const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-popover border border-border rounded-lg p-2 shadow-lg text-xs">
       <p className="text-muted-foreground mb-1">{label}</p>
-      {payload.map((p: unknown) => (
+      {payload.map((p: any) => (
         <p key={p.dataKey} style={{ color: p.fill || p.color }} className="font-medium">
           {p.name}: {p.value}
         </p>

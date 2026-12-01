@@ -51,7 +51,7 @@ export default function UpgradeModal({ open, onOpenChange, feature }: UpgradeMod
         window.location.href = data.url;
       }
     } catch (err: unknown) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: "Error", description: err instanceof Error ? err.message : "Checkout failed", variant: "destructive" });
     } finally {
       setLoadingPlan(null);
     }

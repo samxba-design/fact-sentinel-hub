@@ -65,7 +65,13 @@ export default function AdminOrgsTab() {
       status: string;
       type?: string;
     }) => {
-      const updates: unknown = {
+      const updates: {
+        subscription_status: string;
+        subscription_type: string | null;
+        subscription_approved_by?: string | null;
+        subscription_approved_at?: string | null;
+        subscription_expires_at?: string | null;
+      } = {
         subscription_status: status,
         subscription_type: type || null,
       };

@@ -30,7 +30,7 @@ interface Fact {
   source_link: string | null;
 }
 
-const statusConfig: Record<string, { icon: unknown; className: string; label: string }> = {
+const statusConfig: Record<string, { icon: any; className: string; label: string }> = {
   active: { icon: CheckCircle2, className: "border-sentinel-emerald/30 text-sentinel-emerald", label: "Active" },
   under_review: { icon: Clock, className: "border-sentinel-amber/30 text-sentinel-amber", label: "Under Review" },
   deprecated: { icon: Archive, className: "border-muted-foreground/30 text-muted-foreground", label: "Deprecated" },
@@ -129,7 +129,7 @@ export default function ApprovedFactsPage() {
       setDialogOpen(false);
       setEditingFact(null);
       fetchFacts();
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setSaving(false);

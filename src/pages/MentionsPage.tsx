@@ -38,7 +38,7 @@ interface Mention {
   posted_at: string | null;
   created_at: string | null;
   author_follower_count: number | null;
-  flags: unknown;
+  flags: any;
   status: string | null;
   scan_run_id: string | null;
   url: string | null;
@@ -64,7 +64,7 @@ const sentimentColors: Record<string, string> = {
   mixed: "text-sentinel-amber",
 };
 
-const statusLabels: Record<string, { label: string; icon: unknown; class: string }> = {
+const statusLabels: Record<string, { label: string; icon: any; class: string }> = {
   ignored: { label: "Ignored", icon: EyeOff, class: "text-muted-foreground" },
   snoozed: { label: "Snoozed", icon: Clock, class: "text-sentinel-amber" },
   resolved: { label: "Resolved", icon: CheckCircle2, class: "text-sentinel-emerald" },
@@ -85,19 +85,19 @@ function cleanPreview(raw: string | null): string {
 }
 
 // Boolean search helper for AND/OR/NOT operators
-function applySearchFilter(query: unknown, search: string) {
+function applySearchFilter(query: any, search: string) {
   const upper = search.trim().toUpperCase();
   if (upper.includes(" AND ")) {
     const parts = search.split(/ AND /i).map((s: string) => s.trim()).filter(Boolean);
-    parts.forEach((p: string) => { query = (query as unknown).ilike("content", `%${p}%`); });
+    parts.forEach((p: string) => { query = (query as any).ilike("content", `%${p}%`); });
   } else if (upper.includes(" OR ")) {
     const parts = search.split(/ OR /i).map((s: string) => s.trim()).filter(Boolean);
-    query = (query as unknown).or(parts.map((p: string) => `content.ilike.%${p}%`).join(","));
+    query = (query as any).or(parts.map((p: string) => `content.ilike.%${p}%`).join(","));
   } else if (upper.startsWith("NOT ")) {
     const term = search.slice(4).trim();
-    query = (query as unknown).not("content", "ilike", `%${term}%`);
+    query = (query as any).not("content", "ilike", `%${term}%`);
   } else {
-    query = (query as unknown).ilike("content", `%${search}%`);
+    query = (query as any).ilike("content", `%${search}%`);
   }
   return query;
 }
@@ -214,7 +214,7 @@ export default function MentionsPage() {
               .in("mention_id", chunk)
           )
         );
-        const allLinks = results.flatMap(r => (r.data as unknown) || []);
+        const allLinks = results.flatMap(r => (r.data as any) || []);
         setNarrativeLinks(allLinks);
       }
     });
@@ -245,7 +245,7 @@ export default function MentionsPage() {
           filter: `org_id=eq.${currentOrg.id}`,
         },
         (payload) => {
-          const m = payload.new as unknown;
+          const m = payload.new as any;
           if (m.mention_type === "brand") {
             setNewMentionsCount(c => c + 1);
           }
@@ -257,8 +257,8 @@ export default function MentionsPage() {
 
   // Extract domain from URL
   const getDomain = (url: string | null): string => {
-    if (!url) return "unknown";
-    try { return new URL(url).hostname.replace("www.", ""); } catch { return "unknown"; }
+    if (!url) return "any";
+    try { return new URL(url).hostname.replace("www.", ""); } catch { return "any"; }
   };
 
   const ignoreSource = async (domain: string, reason?: string) => {
@@ -451,7 +451,7 @@ export default function MentionsPage() {
 
     for (const link of narrativeLinks) {
       if (!ungrouped.has(link.mention_id)) continue;
-      const name = (link.narratives as unknown)?.name || "Unknown Narrative";
+      const name = (link.narratives as any)?.name || "Unknown Narrative";
       if (!groups[link.narrative_id]) {
         groups[link.narrative_id] = { name, mentionIds: new Set() };
       }
@@ -510,7 +510,7 @@ export default function MentionsPage() {
   const hasUrlFilters = searchParams.has("sentiment") || searchParams.has("severity") || searchParams.has("days") || searchParams.has("status");
 
   const currentFilters = { statusFilter, severityFilter, sentimentFilter, sourceFilter, search };
-  const applyFilters = (f: Record<string, unknown>) => {
+  const applyFilters = (f: Record<string, any>) => {
     if (f.statusFilter) setStatusFilter(f.statusFilter);
     if (f.severityFilter) setSeverityFilter(f.severityFilter);
     if (f.sentimentFilter) setSentimentFilter(f.sentimentFilter);
@@ -606,7 +606,7 @@ export default function MentionsPage() {
     }
 
     // Check if many flagged as coordinated by AI
-    const coordMentions = filtered.filter(m => (m.flags as unknown)?.coordinated);
+    const coordMentions = filtered.filter(m => (m.flags as any)?.coordinated);
     if (coordMentions.length >= 3) {
       warnings.push({
         type: "ai_flagged",
@@ -622,7 +622,7 @@ export default function MentionsPage() {
 
   // Render a single mention card
   const renderMention = (m: Mention) => {
-    const flags = m.flags as unknown || { /* noop */ };
+    const flags = m.flags as any || { /* noop */ };
     const mStatus = m.status || "new";
     const statusInfo = statusLabels[mStatus];
     const isSelected = selected.has(m.id);
@@ -647,7 +647,7 @@ export default function MentionsPage() {
             <div className="flex-1 space-y-2 min-w-0 cursor-pointer" onClick={() => navigate(`/mentions/${m.id}`)}>
               <div className="flex items-center gap-2 flex-wrap">
                 <SourceBadge source={m.source} />
-                {m.url && getDomain(m.url) !== "unknown" && (
+                {m.url && getDomain(m.url) !== "any" && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <span
@@ -706,7 +706,7 @@ export default function MentionsPage() {
                 ) : (
                   <span className="text-[10px] text-muted-foreground/50 italic flex items-center gap-1">
                     <CalendarClock className="h-3 w-3" />
-                    Date unknown
+                    Date any
                   </span>
                 )}
                 {/* Detected date */}
@@ -808,7 +808,7 @@ export default function MentionsPage() {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => {
                     const d = getDomain(m.url);
-                    if (d !== "unknown") ignoreSource(d, `Ignored from mention by ${m.author_name || "unknown"}`);
+                    if (d !== "any") ignoreSource(d, `Ignored from mention by ${m.author_name || "any"}`);
                   }}>
                     <Ban className="h-3.5 w-3.5 mr-2" /> Ignore this source ({getDomain(m.url)})
                   </DropdownMenuItem>

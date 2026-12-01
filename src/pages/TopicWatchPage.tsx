@@ -32,7 +32,7 @@ const THREAT_TYPE_LABELS: Record<string, string> = {
   reputation: "💬 Reputation",
   competitor: "🏢 Competitor",
   scam: "⚠️ Scam",
-  unknown: "❓ Unknown",
+  any: "❓ Unknown",
 };
 
 const SEVERITY_STYLES: Record<string, string> = {
@@ -111,7 +111,7 @@ export default function TopicWatchPage() {
       setAnalysis(data.analysis);
       setEditedAnalysis({ ...data.analysis });
       setStep("review");
-    } catch (e: unknown) {
+    } catch (e: any) {
       setErrorMsg(e.message);
       setStep("error");
     }
@@ -129,7 +129,7 @@ export default function TopicWatchPage() {
       toast({ title: "Topic Watch created", description: `Now monitoring: ${editedAnalysis.name}` });
       setOpen(false);
       refetch();
-    } catch (e: unknown) {
+    } catch (e: any) {
       setErrorMsg(e.message);
       setStep("error");
     }

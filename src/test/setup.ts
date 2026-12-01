@@ -9,7 +9,7 @@ Object.defineProperty(window, "matchMedia", {
     addListener: () => { /* noop */ },
     removeListener: () => { /* noop */ },
     addEventListener: () => { /* noop */ },
-    removeListener: () => { /* noop */ },
+    removeEventListener: () => { /* noop */ },
     dispatchEvent: () => { /* noop */ },
   }),
 });

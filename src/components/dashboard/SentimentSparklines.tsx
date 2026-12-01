@@ -50,7 +50,7 @@ export default function SentimentSparklines() {
         buckets.positive[day] = 0;
       }
 
-      data.forEach((m: unknown) => {
+      data.forEach(m => {
         if (!m.posted_at) return;
         const day = format(new Date(m.posted_at), "MM-dd");
         const label = m.sentiment_label || "neutral";

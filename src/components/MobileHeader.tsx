@@ -10,6 +10,7 @@ import {
   ShieldCheck, CreditCard, BookOpen, Target, Contact, Link2,
   Bell, Radio
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import GlobalSearch from "@/components/GlobalSearch";
 import NotificationBell from "@/components/NotificationBell";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
@@ -19,7 +20,7 @@ type RequiredAccess = "all" | "write" | "edit" | "manage";
 
 interface NavItem {
   to: string;
-  icon: unknown;
+  icon: LucideIcon;
   label: string;
   access?: RequiredAccess;
 }

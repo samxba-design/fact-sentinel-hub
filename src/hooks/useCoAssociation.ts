@@ -27,7 +27,7 @@ function classify(token: string): CoAssociationEntity["category"] {
 }
 
 function riskScore(entity: CoAssociationEntity["category"], negativePct: number, trending: boolean): CoAssociationEntity["riskLevel"] {
-  if (entity === "regulator" || (entity === "regulator" && negativePct > 40)) return "critical";
+  if (entity === "regulator") return "critical";
   if (negativePct > 60 || (trending && negativePct > 40)) return "high";
   if (negativePct > 30 || trending) return "elevated";
   return "low";

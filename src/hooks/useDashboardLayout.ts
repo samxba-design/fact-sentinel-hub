@@ -58,7 +58,7 @@ export function useDashboardLayout(orgId?: string) {
       .eq("org_id", orgId)
       .maybeSingle()
       .then(({ data }) => {
-        const dbLayout = (data?.settings as unknown)?.dashboard_layout_v2;
+        const dbLayout = (data?.settings as any)?.dashboard_layout_v2;
         if (dbLayout && Array.isArray(dbLayout)) {
           setWidgets(mergeWithDefaults(dbLayout));
         }
@@ -74,11 +74,11 @@ export function useDashboardLayout(orgId?: string) {
           .select("settings")
           .eq("org_id", currentOrgId)
           .maybeSingle();
-        const existingSettings = (existing?.settings as Record<string, unknown>) || { /* noop */ };
+        const existingSettings = (existing?.settings as Record<string, any>) || { /* noop */ };
         await supabase
           .from("tracking_profiles")
           .upsert(
-            { org_id: currentOrgId, settings: { ...existingSettings, dashboard_layout_v2: updated } },
+            { org_id: currentOrgId, settings: { ...existingSettings, dashboard_layout_v2: updated } } as any,
             { onConflict: "org_id" }
           );
       } catch {

@@ -1,5 +1,5 @@
 import { useTheme, type ThemePalette, type ThemeDensity } from "@/contexts/ThemeContext";
-import { Palette, LayoutDensity } from "lucide-react";
+import { Palette } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

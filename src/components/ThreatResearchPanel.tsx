@@ -19,7 +19,7 @@ import {
 interface ThreatResearchPanelProps {
   text: string;
   watchId?: string;
-  initialData?: unknown;
+  initialData?: any;
   compact?: boolean;
 }
 
@@ -69,7 +69,7 @@ const STAGE_LABELS: Record<Stage, string> = {
 export default function ThreatResearchPanel({ text, watchId, initialData, compact = false }: ThreatResearchPanelProps) {
   const { currentOrg } = useOrg();
   const [stage, setStage] = useState<Stage>(initialData ? "done" : "idle");
-  const [data, setData] = useState<unknown>(initialData ?? null);
+  const [data, setData] = useState<any>(initialData ?? null);
   const [error, setError] = useState("");
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     factChecks: true,
@@ -103,7 +103,7 @@ export default function ThreatResearchPanel({ text, watchId, initialData, compac
       if (result?.error) throw new Error(result.error);
       setData(result);
       setStage("done");
-    } catch (e: unknown) {
+    } catch (e: any) {
       setError(e.message);
       setStage("error");
     }
@@ -225,7 +225,7 @@ export default function ThreatResearchPanel({ text, watchId, initialData, compac
           </CollapsibleTrigger>
           <CollapsibleContent>
             <div className="space-y-2 mt-1">
-              {data.fact_checks.map((fc: unknown, i: number) => (
+              {data.fact_checks.map((fc: any, i: number) => (
                 <Card key={i} className="bg-card border-border p-4">
                   <div className="flex items-start gap-2.5">
                     <div className="flex-shrink-0 mt-0.5">{VERDICT_ICONS[fc.verdict] ?? <HelpCircle className="h-3.5 w-3.5 text-muted-foreground" />}</div>
@@ -275,7 +275,7 @@ export default function ThreatResearchPanel({ text, watchId, initialData, compac
           </CollapsibleTrigger>
           <CollapsibleContent>
             <div className="space-y-2 mt-1">
-              {synthesis.recommended_actions.map((a: unknown, i: number) => (
+              {synthesis.recommended_actions.map((a: any, i: number) => (
                 <Card key={i} className="bg-card border-border px-4 py-3">
                   <div className="flex items-start gap-3">
                     <span className={`text-[10px] font-bold uppercase mt-0.5 w-14 flex-shrink-0 ${URGENCY_STYLES[a.urgency] ?? "text-muted-foreground"}`}>{a.urgency}</span>
@@ -316,7 +316,7 @@ export default function ThreatResearchPanel({ text, watchId, initialData, compac
                 <div>
                   <p className="text-xs font-medium text-muted-foreground mb-1">Origin</p>
                   <p className="text-xs text-foreground">
-                    <span className="font-medium">{data.spread_map.origin.author ?? "Unknown"}</span> on {data.spread_map.origin.source ?? "unknown platform"}
+                    <span className="font-medium">{data.spread_map.origin.author ?? "Unknown"}</span> on {data.spread_map.origin.source ?? "any platform"}
                     {data.spread_map.origin.date && <span className="text-muted-foreground ml-1">· {data.spread_map.origin.date?.slice(0, 10)}</span>}
                   </p>
                 </div>
@@ -347,7 +347,7 @@ export default function ThreatResearchPanel({ text, watchId, initialData, compac
                 <div>
                   <p className="text-xs font-medium text-muted-foreground mb-2">Timeline</p>
                   <div className="space-y-2 border-l-2 border-border pl-3">
-                    {data.spread_map.spread_timeline.map((t: unknown, i: number) => (
+                    {data.spread_map.spread_timeline.map((t: any, i: number) => (
                       <div key={i} className="relative">
                         <div className="absolute -left-[17px] top-1 h-2 w-2 rounded-full bg-primary" />
                         <div className="text-[10px] text-muted-foreground">{t.date?.slice(0, 10) ?? "?"} · {t.source}</div>
@@ -384,7 +384,7 @@ export default function ThreatResearchPanel({ text, watchId, initialData, compac
           </CollapsibleTrigger>
           <CollapsibleContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-1">
-              {data.entity_profiles.map((e: unknown, i: number) => (
+              {data.entity_profiles.map((e: any, i: number) => (
                 <Card key={i} className="bg-card border-border p-3">
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <span className="text-xs font-medium text-foreground">{e.name}</span>
@@ -430,7 +430,7 @@ export default function ThreatResearchPanel({ text, watchId, initialData, compac
           </CollapsibleTrigger>
           <CollapsibleContent>
             <div className="space-y-2 mt-1">
-              {data.source_list.map((s: unknown, i: number) => (
+              {data.source_list.map((s: any, i: number) => (
                 <Card key={i} className="bg-card border-border p-3">
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <a href={s.url} target="_blank" rel="noopener noreferrer"
@@ -471,16 +471,16 @@ export default function ThreatResearchPanel({ text, watchId, initialData, compac
         </Collapsible>
       )}
 
-      {/* Key unknowns + monitoring keywords */}
-      {(synthesis?.key_unknowns?.length > 0 || synthesis?.monitoring_keywords?.length > 0) && (
+      {/* Key anys + monitoring keywords */}
+      {(synthesis?.key_anys?.length > 0 || synthesis?.monitoring_keywords?.length > 0) && (
         <Card className="bg-card border-border p-4 space-y-3">
-          {synthesis?.key_unknowns?.length > 0 && (
+          {synthesis?.key_anys?.length > 0 && (
             <div>
               <p className="text-xs font-medium text-muted-foreground mb-1.5 flex items-center gap-1">
-                <HelpCircle className="h-3 w-3" /> Key unknowns
+                <HelpCircle className="h-3 w-3" /> Key anys
               </p>
               <ul className="space-y-0.5">
-                {synthesis.key_unknowns.map((u: string, i: number) => (
+                {synthesis.key_anys.map((u: string, i: number) => (
                   <li key={i} className="text-xs text-foreground flex items-start gap-1.5">
                     <span className="text-muted-foreground flex-shrink-0 mt-0.5">?</span>{u}
                   </li>

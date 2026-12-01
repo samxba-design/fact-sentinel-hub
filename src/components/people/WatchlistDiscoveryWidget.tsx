@@ -25,13 +25,6 @@ export default function WatchlistDiscoveryWidget() {
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!currentOrg) return;
-    discoverPeople();
-   
-   
-  }, [currentOrg, discoverPeople]);
-
   const discoverPeople = async () => {
     if (!currentOrg) return;
     setLoading(true);
@@ -41,7 +34,7 @@ export default function WatchlistDiscoveryWidget() {
       .from("org_people")
       .select("people(name)")
       .eq("org_id", currentOrg.id);
-    const trackedNames = new Set((existing || []).map((e: unknown) => e.people?.name?.toLowerCase()).filter(Boolean));
+    const trackedNames = new Set((existing || []).map((e: any) => e.people?.name?.toLowerCase()).filter(Boolean));
 
     // Find frequently mentioned authors not yet tracked
     const { data: mentions } = await supabase
@@ -94,6 +87,11 @@ export default function WatchlistDiscoveryWidget() {
     setSuggestions(sorted);
     setLoading(false);
   };
+
+  useEffect(() => {
+    if (!currentOrg) return;
+    discoverPeople();
+  }, [currentOrg, discoverPeople]);
 
   const handleAdd = async (s: SuggestedPerson) => {
     if (!currentOrg) return;

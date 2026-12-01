@@ -194,22 +194,6 @@ Return them as a numbered list. Each question should be on a new line starting w
     }
   }, [useVoice, finalText, typedAnswer, currentQuestion, stopListening, stopCapture, generateResponse, context]);
 
-  // Next question
-  const nextQuestion = useCallback(() => {
-    const nextIdx = questionIndex + 1;
-    if (nextIdx < questions.length) {
-      setQuestionIndex(nextIdx);
-      setCurrentQuestion(questions[nextIdx]);
-      setCurrentFeedback(null);
-      setTypedAnswer('');
-      clearTranscript();
-      setPhase('question');
-    } else {
-      // Complete session
-      finishSession();
-    }
-  }, [questionIndex, questions, clearTranscript, finishSession]);
-
   // Finish practice session
   const finishSession = useCallback(() => {
     const avgScore = answers.length > 0
@@ -233,6 +217,21 @@ Return them as a numbered list. Each question should be on a new line starting w
 
     onComplete?.(session);
   }, [answers, context, questions, onComplete]);
+
+  // Next question
+  const nextQuestion = useCallback(() => {
+    const nextIdx = questionIndex + 1;
+    if (nextIdx < questions.length) {
+      setQuestionIndex(nextIdx);
+      setCurrentQuestion(questions[nextIdx]);
+      setCurrentFeedback(null);
+      setTypedAnswer('');
+      clearTranscript();
+      setPhase('question');
+    } else {
+      finishSession();
+    }
+  }, [questionIndex, questions, clearTranscript, finishSession]);
 
   const stopPractice = useCallback(() => {
     stopListening();

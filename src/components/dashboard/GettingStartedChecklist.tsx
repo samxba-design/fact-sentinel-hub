@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Circle, ArrowRight, Rocket, Key, Scan, FileText, Settings } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrg } from "@/contexts/OrgContext";
 import { AnimatePresence, motion } from "framer-motion";
@@ -12,7 +13,7 @@ interface Step {
   key: string;
   label: string;
   description: string;
-  icon: unknown;
+  icon: LucideIcon;
   link: string;
   done: boolean;
 }
@@ -35,7 +36,7 @@ export default function GettingStartedChecklist() {
       supabase.from("tracking_profiles").select("settings").eq("org_id", currentOrg.id).maybeSingle(),
     ]).then(([kw, keys, scans, facts, profile]) => {
       // Check DB dismissal
-      if ((profile.data?.settings as unknown)?.checklist_dismissed === true) {
+      if ((profile.data?.settings as any)?.checklist_dismissed === true) {
         setDismissed(true);
         setLoading(false);
         return;

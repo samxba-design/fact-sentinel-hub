@@ -30,7 +30,7 @@ interface TriageMention {
   severity: string | null;
   posted_at: string | null;
   url: string | null;
-  flags: unknown;
+  flags: any;
   status: string | null;
 }
 
@@ -224,12 +224,12 @@ export default function QuickTriagePage() {
                         {current.sentiment_label}
                       </span>
                     )}
-                    {(current.flags as unknown)?.misinformation && (
+                    {(current.flags as any)?.misinformation && (
                       <Badge variant="outline" className="text-[10px] border-red-500/30 text-red-400 bg-red-500/5">
                         <Flag className="h-2.5 w-2.5 mr-0.5" /> Misinformation
                       </Badge>
                     )}
-                    {(current.flags as unknown)?.coordinated && (
+                    {(current.flags as any)?.coordinated && (
                       <Badge variant="outline" className="text-[10px] border-purple-500/30 text-purple-400 bg-purple-500/5">
                         Coordinated
                       </Badge>

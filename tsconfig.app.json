@@ -17,6 +17,9 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "paths": {
+      "@/integrations/supabase/client": [
+        "./src/integrations/supabase/clientImpl.ts"
+      ],
       "@/*": [
         "./src/*"
       ]
@@ -32,5 +35,8 @@
   },
   "include": [
     "src"
+  ],
+  "exclude": [
+    "src/integrations/supabase/client.ts"
   ]
 }

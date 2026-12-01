@@ -11,6 +11,7 @@ import {
   Target, Contact, Bell, Radio, Globe, Share2, Brain, Newspaper,
   Zap, EyeOff, Link2, Eye, ClipboardList, Crosshair, GitBranch, Play, Headphones,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import LinkScannerDialog from "@/components/LinkScannerDialog";
 import CompanyLogo from "@/components/CompanyLogo";
@@ -23,7 +24,7 @@ type Access = "all" | "write" | "edit" | "manage";
 
 interface NavItem {
   to: string;
-  icon: unknown;
+  icon: LucideIcon;
   label: string;
   access?: Access;
   badge?: string;

@@ -55,20 +55,6 @@ export default function CompetitorIntelFeedPage() {
 
   const ITEMS_PER_PAGE = 25;
 
-  useEffect(() => {
-    if (!currentOrg) return;
-    loadCompetitors();
-   
-   
-  }, [currentOrg, loadCompetitors]);
-
-  useEffect(() => {
-    if (!currentOrg || competitors.length === 0) return;
-    loadFeed();
-   
-   
-  }, [currentOrg, competitors, selectedCompetitor, sentimentFilter, page, loadFeed]);
-
   const loadCompetitors = async () => {
     if (!currentOrg) return;
     const { data } = await supabase
@@ -125,6 +111,16 @@ export default function CompetitorIntelFeedPage() {
     }
     setLoading(false);
   };
+
+  useEffect(() => {
+    if (!currentOrg) return;
+    loadCompetitors();
+  }, [currentOrg, loadCompetitors]);
+
+  useEffect(() => {
+    if (!currentOrg || competitors.length === 0) return;
+    loadFeed();
+  }, [currentOrg, competitors, selectedCompetitor, sentimentFilter, page, loadFeed]);
 
   const runAllScans = async () => {
     if (!currentOrg || competitors.length === 0) return;

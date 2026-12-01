@@ -117,7 +117,7 @@ export default function OnboardingPage() {
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
       setProfile(data as ProfileSuggestion);
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setGeneratingProfile(false);
@@ -156,7 +156,7 @@ export default function OnboardingPage() {
 
       const { error: memError } = await supabase
         .from("org_memberships")
-        .insert({ org_id: orgId, user_id: user.id, role: "owner" as unknown, accepted_at: new Date().toISOString() });
+        .insert({ org_id: orgId, user_id: user.id, role: "owner" as any, accepted_at: new Date().toISOString() });
       if (memError) throw memError;
 
       const org = { id: orgId };
@@ -263,7 +263,7 @@ export default function OnboardingPage() {
       toast({ title: "First scan running…", description: "Your dashboard will populate in a moment." });
 
       navigate("/");
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setSaving(false);

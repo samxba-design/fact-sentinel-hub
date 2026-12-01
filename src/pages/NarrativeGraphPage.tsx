@@ -35,13 +35,13 @@ interface Narrative {
 
 interface Mention {
   id: string;
-  content: string;
-  source?: string;
-  sentiment_label?: string;
-  sentiment_score?: number;
-  severity?: string;
-  posted_at?: string;
-  url?: string;
+  content: string | null;
+  source?: string | null;
+  sentiment_label?: string | null;
+  sentiment_score?: number | null;
+  severity?: string | null;
+  posted_at?: string | null;
+  url?: string | null;
   narrative_ids: string[];
 }
 
@@ -147,7 +147,7 @@ export default function NarrativeGraphPage() {
         .select("mention_id, narrative_id")
         .in("narrative_id", narrativeIds);
 
-      const mentionIds = [...new Set((mnRows || []).map((r: unknown) => r.mention_id))];
+      const mentionIds = [...new Set((mnRows || []).map((r: any) => r.mention_id))];
 
       if (!mentionIds.length) {
         // No mentions — set empty stats
@@ -177,8 +177,8 @@ export default function NarrativeGraphPage() {
         .select("mention_id, person_id")
         .in("mention_id", mentionIds.slice(0, 500));
 
-      const personIds = [...new Set((mpRows || []).map((r: unknown) => r.person_id))];
-      let peopleRows: unknown[] = [];
+      const personIds = [...new Set((mpRows || []).map((r: any) => r.person_id))];
+      let peopleRows: any[] = [];
       if (personIds.length) {
         const { data: pr } = await supabase
           .from("people")
@@ -189,14 +189,14 @@ export default function NarrativeGraphPage() {
 
       // Build mention → narrative_ids map
       const mentionToNarratives = new Map<string, string[]>();
-      (mnRows || []).forEach((r: unknown) => {
+      (mnRows || []).forEach((r: any) => {
         if (!mentionToNarratives.has(r.mention_id)) mentionToNarratives.set(r.mention_id, []);
         mentionToNarratives.get(r.mention_id)!.push(r.narrative_id);
       });
 
       // Build mention → person_ids map
       const mentionToPeople = new Map<string, string[]>();
-      (mpRows || []).forEach((r: unknown) => {
+      (mpRows || []).forEach((r: any) => {
         if (!mentionToPeople.has(r.mention_id)) mentionToPeople.set(r.mention_id, []);
         mentionToPeople.get(r.mention_id)!.push(r.person_id);
       });
@@ -206,17 +206,17 @@ export default function NarrativeGraphPage() {
 
       narrativeRows.forEach((n) => {
         const nMentionIds = (mnRows || [])
-          .filter((r: unknown) => r.narrative_id === n.id)
-          .map((r: unknown) => r.mention_id);
+          .filter((r: any) => r.narrative_id === n.id)
+          .map((r: any) => r.mention_id);
 
-        const nMentions = (mentionRows || []).filter((m: unknown) =>
+        const nMentions = (mentionRows || []).filter((m: any) =>
           nMentionIds.includes(m.id)
         );
 
         let pos = 0, neg = 0, neu = 0, crit = 0;
         const sources = new Set<string>();
 
-        nMentions.forEach((m: unknown) => {
+        nMentions.forEach((m: any) => {
           if (m.sentiment_label === "positive") pos++;
           else if (m.sentiment_label === "negative") neg++;
           else neu++;
@@ -233,9 +233,9 @@ export default function NarrativeGraphPage() {
         // Trend: compare last 7 days vs prior 7 days
         const now = Date.now();
         const recentCount = nMentions.filter(
-          (m: unknown) => m.posted_at && now - new Date(m.posted_at).getTime() < 7 * 86400000
+          (m: any) => m.posted_at && now - new Date(m.posted_at).getTime() < 7 * 86400000
         ).length;
-        const priorCount = nMentions.filter((m: unknown) => {
+        const priorCount = nMentions.filter((m: any) => {
           if (!m.posted_at) return false;
           const age = now - new Date(m.posted_at).getTime();
           return age >= 7 * 86400000 && age < 14 * 86400000;
@@ -249,8 +249,8 @@ export default function NarrativeGraphPage() {
           (mentionToPeople.get(mid) || []).forEach((pid: string) => nPersonIds.add(pid));
         });
         const nPeople: Person[] = peopleRows
-          .filter((p: unknown) => nPersonIds.has(p.id))
-          .map((p: unknown) => ({
+          .filter((p: any) => nPersonIds.has(p.id))
+          .map((p: any) => ({
             id: p.id,
             name: p.name,
             handle: p.handles?.twitter || p.handles?.x,
@@ -266,7 +266,10 @@ export default function NarrativeGraphPage() {
           neutral: neu,
           critical: crit,
           sources: Array.from(sources).slice(0, 8),
-          recentMentions: nMentions.slice(0, 5),
+          recentMentions: nMentions.slice(0, 5).map(m => ({
+            ...m,
+            narrative_ids: mentionToNarratives.get(m.id) || [],
+          })),
           people: nPeople.slice(0, 6),
           dominantSentiment,
           trend,
@@ -400,11 +403,11 @@ export default function NarrativeGraphPage() {
       <div className="space-y-4 p-4">
         <PageGuide
           title="Narrative Intelligence"
-          description="Understand which story arcs are forming around your brand — before they become crises."
+          subtitle="Understand which story arcs are forming around your brand — before they become crises."
           steps={[
-            "Run a scan from the Scans page to collect brand mentions.",
-            "Click 'Detect Narratives' on the Narratives page to cluster mentions into themes.",
-            "Return here to see the full intelligence view: sentiment, reach, people, sources.",
+            { icon: <Network className="h-4 w-4 text-primary" />, title: "Collect mentions", description: "Run a scan from the Scans page to collect brand mentions." },
+            { icon: <Layers className="h-4 w-4 text-primary" />, title: "Detect narratives", description: "Click 'Detect Narratives' on the Narratives page to cluster mentions into themes." },
+            { icon: <TrendingUp className="h-4 w-4 text-primary" />, title: "Review intelligence", description: "Return here to see sentiment, reach, people, and sources." },
           ]}
         />
         <div className="flex flex-col items-center justify-center py-24 text-center gap-4">
@@ -433,12 +436,12 @@ export default function NarrativeGraphPage() {
     <div className="space-y-6 p-4 pb-12">
       <PageGuide
         title="Narrative Intelligence"
-        description="Deep-dive into every narrative forming around your brand. See who's amplifying it, which sources carry it, and how sentiment is trending."
+        subtitle="Deep-dive into every narrative forming around your brand. See who's amplifying it, which sources carry it, and how sentiment is trending."
         steps={[
-          "Cards show each detected narrative with its mention volume and sentiment breakdown.",
-          "Click a card to expand it and see recent mentions, people, and sources.",
-          "Use the Radar chart to spot which narratives are dominating the conversation.",
-          "Navigate directly to Narratives or Respond to take action.",
+          { icon: <Network className="h-4 w-4 text-primary" />, title: "Compare narratives", description: "Cards show mention volume and sentiment breakdown." },
+          { icon: <MessageSquare className="h-4 w-4 text-primary" />, title: "Expand details", description: "Click a card to see recent mentions, people, and sources." },
+          { icon: <TrendingUp className="h-4 w-4 text-primary" />, title: "Spot momentum", description: "Use the Radar chart to find dominant narratives." },
+          { icon: <Shield className="h-4 w-4 text-primary" />, title: "Take action", description: "Navigate to Narratives or Respond to act." },
         ]}
       />
 

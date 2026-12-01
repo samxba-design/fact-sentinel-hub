@@ -15,7 +15,7 @@ interface ReportData {
   org_name: string;
   period_days: number;
   generated_at: string;
-  stats: Record<string, unknown>;
+  stats: Record<string, any>;
   content: string;
   sections: string[];
 }
@@ -83,7 +83,7 @@ export default function ReportGeneratorDialog({ trigger }: Props) {
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
       setReport(data);
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setLoading(false);

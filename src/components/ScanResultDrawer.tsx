@@ -68,8 +68,8 @@ export default function ScanResultDrawer({ run, onClose }: Props) {
 
   if (!run) return null;
 
-  const snap = run.result_snapshot as unknown;
-  const config = run.config_snapshot as unknown;
+  const snap = run.result_snapshot as any;
+  const config = run.config_snapshot as any;
   const hasSnap = !!snap;
 
   const scanLog: { source: string; query: string; found: number }[] = snap?.scan_log || [];

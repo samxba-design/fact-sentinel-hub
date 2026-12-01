@@ -112,6 +112,9 @@ const ResponsePanel: React.FC<ResponsePanelProps> = ({
     return Math.ceil(text.split(' ').length / 2.5);
   };
 
+  const currentResponse = response;
+  const streamingResponseText = streamingText;
+
   // Teleprompter overlay
   if (teleprompterMode && (currentResponse || streamingText)) {
     const displayText = streamingText || currentResponse?.responseText || '';
@@ -179,9 +182,6 @@ const ResponsePanel: React.FC<ResponsePanelProps> = ({
       </div>
     );
   }
-
-  const currentResponse = response;
-  const streamingResponseText = streamingText;
 
   return (
     <div className="flex flex-col h-full">

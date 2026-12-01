@@ -62,7 +62,7 @@ export default function EscalationFormDialog({ open, onOpenChange, onSaved, edit
       }
       onSaved();
       onOpenChange(false);
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setSaving(false);

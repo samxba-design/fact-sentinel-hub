@@ -32,7 +32,7 @@ export function useAudioCapture() {
     try {
       // Use getDisplayMedia for system audio capture
       // In Chrome, this lets the user share a tab/window with audio
-      const displayStream = await (navigator.mediaDevices as unknown).getDisplayMedia({
+      const displayStream = await (navigator.mediaDevices as any).getDisplayMedia({
         video: {
           width: { ideal: 1 },
           height: { ideal: 1 },
@@ -91,7 +91,7 @@ export function useAudioCapture() {
 
       // Return the destination stream for speech recognition
       return destination.stream;
-    } catch (err: unknown) {
+    } catch (err: any) {
       const message =
         err.name === 'AbortError'
           ? 'Screen share was cancelled.'

@@ -30,6 +30,7 @@ import { format } from "date-fns";
 
 interface MentionDetail {
   id: string;
+  org_id: string;
   source: string;
   content: string | null;
   author_name: string | null;
@@ -45,8 +46,8 @@ interface MentionDetail {
   created_at: string | null;
   url: string | null;
   status: string | null;
-  flags: unknown;
-  metrics: unknown;
+  flags: any;
+  metrics: any;
   scan_run_id: string | null;
 }
 
@@ -74,7 +75,7 @@ const severityColors: Record<string, string> = {
   critical: "border-sentinel-red/50 text-sentinel-red bg-sentinel-red/10",
 };
 
-const sentimentIcons: Record<string, unknown> = {
+const sentimentIcons: Record<string, any> = {
   positive: ThumbsUp,
   negative: ThumbsDown,
   neutral: Minus,
@@ -132,8 +133,8 @@ export default function MentionDetailPage() {
   const [assignees, setAssignees] = useState<{id: string; email: string; name: string}[]>([]);
 
   const getDomain = (url: string | null): string => {
-    if (!url) return "unknown";
-    try { return new URL(url).hostname.replace("www.", ""); } catch { return "unknown"; }
+    if (!url) return "any";
+    try { return new URL(url).hostname.replace("www.", ""); } catch { return "any"; }
   };
   const goBack = () => {
     if (window.history.length > 1) {
@@ -155,9 +156,9 @@ export default function MentionDetailPage() {
     ]).then(async ([mentionRes, claimsRes, topicsRes, narrativesRes]) => {
       const currentMention = mentionRes.data as MentionDetail;
       setMention(currentMention);
-      setClaims((claimsRes.data as unknown) || []);
-      setTopics((topicsRes.data as unknown) || []);
-      setNarratives((narrativesRes.data as unknown) || []);
+      setClaims((claimsRes.data as any) || []);
+      setTopics((topicsRes.data as any) || []);
+      setNarratives((narrativesRes.data as any) || []);
 
       // Fetch adjacent mentions (prev and next)
       if (currentMention) {
@@ -195,7 +196,7 @@ export default function MentionDetailPage() {
       .select("user_id, invited_email")
       .eq("org_id", currentOrg.id)
       .then(({ data }) => {
-        const members = (data || []).map((m: unknown) => ({
+        const members = (data || []).map((m: any) => ({
           id: m.user_id || m.invited_email,
           email: m.invited_email || "",
           name: m.invited_email || m.user_id || "",
@@ -299,7 +300,7 @@ export default function MentionDetailPage() {
       });
       if (error) throw error;
       toast({ title: "Escalation created", description: "A new ticket was created for this mention." });
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     }
   };
@@ -341,7 +342,7 @@ export default function MentionDetailPage() {
         title: "Re-analysis complete — sentiment and severity updated",
         description: `${data.updated.sentiment_label} · ${data.updated.severity} · ${method}`,
       });
-    } catch (e: unknown) {
+    } catch (e: any) {
       toast({ title: "Error", description: e.message, variant: "destructive" });
     } finally {
       setReAnalysing(false);
@@ -392,7 +393,7 @@ export default function MentionDetailPage() {
         const updatedFlags = { ...(mention.flags || { /* noop */ }), ai_summary: res.data };
         await supabase.from("mentions").update({ flags: updatedFlags }).eq("id", mention.id);
       }
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Summary failed", description: err.message, variant: "destructive" });
     } finally {
       setSummaryLoading(false);
@@ -434,8 +435,8 @@ export default function MentionDetailPage() {
     );
   }
 
-  const flags = (mention.flags as unknown) || { /* noop */ };
-  const metrics = (mention.metrics as unknown) || { /* noop */ };
+  const flags = (mention.flags as any) || { /* noop */ };
+  const metrics = (mention.metrics as any) || { /* noop */ };
   const SentimentIcon = sentimentIcons[mention.sentiment_label || "neutral"] || Minus;
 
   return (
@@ -579,7 +580,7 @@ export default function MentionDetailPage() {
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-medium text-primary uppercase tracking-wider flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5" /> AI Analysis
-            {(aiSummary as unknown)?.content_note === "youtube_metadata_only" && (
+            {(aiSummary as any)?.content_note === "youtube_metadata_only" && (
               <span className="text-[10px] normal-case font-normal text-muted-foreground ml-1">
                 · title &amp; description only
               </span>
@@ -672,7 +673,7 @@ export default function MentionDetailPage() {
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <SourceBadge source={mention.source} />
-            {mention.url && getDomain(mention.url) !== "unknown" && (() => {
+            {mention.url && getDomain(mention.url) !== "any" && (() => {
               const domain = getDomain(mention.url);
               const authorDisplay = (mention.author_name || "").toLowerCase();
               const isDuplicate = authorDisplay === domain.toLowerCase();
@@ -798,7 +799,7 @@ export default function MentionDetailPage() {
             ) : (
               <span className="text-muted-foreground/60 italic flex items-center gap-1">
                 <CalendarClock className="h-3 w-3" />
-                Publish date unknown
+                Publish date any
               </span>
             )}
             {mention.created_at && (
@@ -988,7 +989,7 @@ export default function MentionDetailPage() {
             <div className="flex flex-wrap gap-2">
               {topics.map(t => (
                 <Badge key={t.topic_id} variant="secondary" className="text-xs cursor-pointer hover:bg-secondary/80">
-                  {(t.topics as unknown)?.name || t.topic_id}
+                  {(t.topics as any)?.name || t.topic_id}
                 </Badge>
               ))}
             </div>
@@ -1023,9 +1024,9 @@ export default function MentionDetailPage() {
                 className="flex items-center justify-between p-3 rounded-lg bg-muted/30 border border-border hover:border-primary/30 transition-colors cursor-pointer"
                 onClick={() => navigate(`/narratives/${n.narrative_id}`)}
               >
-                <span className="text-sm text-primary hover:underline">{(n.narratives as unknown)?.name || n.narrative_id}</span>
+                <span className="text-sm text-primary hover:underline">{(n.narratives as any)?.name || n.narrative_id}</span>
                 <Badge variant="outline" className="text-[10px] capitalize">
-                  {(n.narratives as unknown)?.status || "active"}
+                  {(n.narratives as any)?.status || "active"}
                 </Badge>
               </div>
             ))}

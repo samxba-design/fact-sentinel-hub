@@ -26,7 +26,7 @@ interface NarrativeWithCounts {
   confidence: number | null;
   first_seen: string | null;
   last_seen: string | null;
-  created_at: string;
+  created_at: string | null;
   velocity: number | null;
   momentum_score: number | null;
   cross_platform: boolean | null;
@@ -38,7 +38,7 @@ interface NarrativeWithCounts {
   sentiment_breakdown: { positive: number; negative: number; neutral: number };
 }
 
-const STATUS_CONFIG: Record<string, { label: string; className: string; icon: unknown }> = {
+const STATUS_CONFIG: Record<string, { label: string; className: string; icon: any }> = {
   active:   { label: "Active",   className: "border-emerald-500/40 text-emerald-400 bg-emerald-500/10", icon: CheckCircle },
   watch:    { label: "Watch",    className: "border-amber-500/40 text-amber-400 bg-amber-500/10",   icon: Eye },
   emerging: { label: "Emerging", className: "border-blue-500/40 text-blue-400 bg-blue-500/10",     icon: TrendingUp },
@@ -64,7 +64,7 @@ export default function NarrativesPage() {
 
     const { data: rawNarratives } = await supabase
       .from("narratives")
-      .select("id, name, description, status, confidence, first_seen, last_seen, velocity, momentum_score, cross_platform, created_at")
+      .select("id, name, description, status, confidence, first_seen, last_seen, created_at")
       .eq("org_id", currentOrg.id)
       .order("created_at", { ascending: false })
       .limit(100);
@@ -92,7 +92,7 @@ export default function NarrativesPage() {
       enrichMap[id] = { count: 0, negative: 0, positive: 0, neutral: 0, critical: 0, sources: new Set() };
     });
 
-    (mentionLinks || []).forEach((link: unknown) => {
+    (mentionLinks || []).forEach((link: any) => {
       const m = link.mentions;
       if (!m) return;
       const e = enrichMap[link.narrative_id];
@@ -110,6 +110,9 @@ export default function NarrativesPage() {
       const total = e.count || 1;
       return {
         ...n,
+        velocity: null,
+        momentum_score: null,
+        cross_platform: false,
         mention_count: e.count,
         negative_pct: Math.round((e.negative / total) * 100),
         critical_count: e.critical,
@@ -138,7 +141,7 @@ export default function NarrativesPage() {
         description: `${data?.narratives_created || 0} new narratives, ${data?.mentions_linked || 0} mentions linked`,
       });
       loadNarratives();
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Detection failed", description: err.message, variant: "destructive" });
     } finally {
       setDetecting(false);
@@ -175,7 +178,7 @@ export default function NarrativesPage() {
       if (sortBy === "negative") return b.negative_pct - a.negative_pct;
       if (sortBy === "velocity") return (Number(b.velocity) || 0) - (Number(a.velocity) || 0);
       // last_seen
-      return new Date(b.last_seen || b.created_at).getTime() - new Date(a.last_seen || a.created_at).getTime();
+      return new Date(b.last_seen || b.created_at || 0).getTime() - new Date(a.last_seen || a.created_at || 0).getTime();
     });
 
   const totalMentions = narratives.reduce((s, n) => s + n.mention_count, 0);
@@ -265,7 +268,7 @@ export default function NarrativesPage() {
               <SelectItem value="resolved">Resolved</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={sortBy} onValueChange={(v: unknown) => setSortBy(v)}>
+          <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
             <SelectTrigger className="w-40 bg-muted border-border"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="last_seen">Latest activity</SelectItem>

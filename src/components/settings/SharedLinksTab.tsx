@@ -107,7 +107,7 @@ export default function SharedLinksTab() {
         .eq("org_id", currentOrg.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data || []) as unknown as SharedLink[];
+      return (data || []) as any as SharedLink[];
     },
     enabled: !!currentOrg,
   });
@@ -135,7 +135,7 @@ export default function SharedLinksTab() {
       setNewPermissions({ monitoring: true, intelligence: true, operations: true, assets: true });
       setShowCreateForm(false);
       queryClient.invalidateQueries({ queryKey: ["shared-links", currentOrg.id] });
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setCreating(false);

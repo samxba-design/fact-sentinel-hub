@@ -47,7 +47,7 @@ const credibilityColors: Record<string, string> = {
   high: "text-sentinel-emerald border-sentinel-emerald/30 bg-sentinel-emerald/5",
   medium: "text-sentinel-amber border-sentinel-amber/30 bg-sentinel-amber/5",
   low: "text-sentinel-red border-sentinel-red/30 bg-sentinel-red/5",
-  unknown: "text-muted-foreground border-border bg-muted/30",
+  any: "text-muted-foreground border-border bg-muted/30",
 };
 
 export default function SourceIntelSheet({ domain, open, onOpenChange, mentionCount, onIgnore }: SourceIntelSheetProps) {
@@ -69,7 +69,7 @@ export default function SourceIntelSheet({ domain, open, onOpenChange, mentionCo
       if (fnError) throw new Error(fnError.message);
       if (data?.error) throw new Error(data.error);
       setProfile(data);
-    } catch (err: unknown) {
+    } catch (err: any) {
       setError(err.message);
       toast({ title: "Analysis failed", description: err.message, variant: "destructive" });
     } finally {
@@ -158,7 +158,7 @@ export default function SourceIntelSheet({ domain, open, onOpenChange, mentionCo
               </h4>
               <p className="text-sm text-foreground leading-relaxed">{profile.identity}</p>
               <div className="flex items-center gap-2 flex-wrap">
-                <Badge variant="outline" className={`text-[10px] ${credibilityColors[profile.credibility] || credibilityColors.unknown}`}>
+                <Badge variant="outline" className={`text-[10px] ${credibilityColors[profile.credibility] || credibilityColors.any}`}>
                   <Shield className="h-3 w-3 mr-1" /> Credibility: {profile.credibility}
                 </Badge>
                 {profile.bias_tendency && (

@@ -65,7 +65,7 @@ export function useLiveNarratives() {
       .eq("org_id", currentOrg.id)
       .maybeSingle()
       .then(({ data }) => {
-        const serverCfg = (data?.settings as unknown)?.live_narratives;
+        const serverCfg = (data?.settings as any)?.live_narratives;
         if (serverCfg) {
           const merged = { ...DEFAULTS, ...serverCfg };
           setConfig(merged);
@@ -97,7 +97,7 @@ export function useLiveNarratives() {
               })
               .eq("org_id", currentOrg.id);
           })
-          .finally(() => setSaving(false));
+          .then(() => setSaving(false), () => setSaving(false));
       }
       return next;
     });

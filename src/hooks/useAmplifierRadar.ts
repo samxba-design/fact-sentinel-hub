@@ -48,19 +48,19 @@ export function useAmplifierRadar(
 
         const { data: mentions } = await supabase
           .from("mentions")
-          .select("id, content, source, sentiment_label, posted_at, author_handle, author_follower_count, author_account_type")
+          .select("id, content, source, sentiment_label, posted_at, author_handle, author_follower_count")
           .eq("org_id", orgId)
           .gte("posted_at", since);
 
         if (!mentions?.length) { setLoading(false); return; }
 
         // Group by handle+platform
-        type A = { handle: string; platform: string; accountType: string; followerCount: number; mentions: unknown[]; first: string; last: string };
+        type A = { handle: string; platform: string; accountType: string; followerCount: number; mentions: any[]; first: string; last: string };
         const byAuthor: Record<string, A> = { /* noop */ };
 
         for (const m of mentions) {
           const handle = (m.author_handle as string) ?? `user_${(m.id as string).slice(0, 6)}`;
-          const platform = (m.source as string) ?? "unknown";
+          const platform = (m.source as string) ?? "any";
           const key = `${handle}::${platform}`;
           if (!byAuthor[key]) {
             const fc = (m.author_follower_count as number) > 0
@@ -69,7 +69,7 @@ export function useAmplifierRadar(
             byAuthor[key] = {
               handle,
               platform,
-              accountType: (m.author_account_type as string) ?? "unknown",
+              accountType: "any",
               followerCount: fc,
               mentions: [],
               first: m.posted_at ?? "",
@@ -101,7 +101,7 @@ export function useAmplifierRadar(
             const priorCount = priorCounts[key] ?? 0;
             const trendRatio = priorCount > 0 ? total / priorCount : 1;
             const trend: AmplifierProfile["trend"] = trendRatio > 1.5 ? "rising" : trendRatio < 0.7 ? "falling" : "stable";
-            const excerpts = a.mentions.slice(0, 3).map((m: unknown) => (m.content ?? "").slice(0, 150));
+            const excerpts = a.mentions.slice(0, 3).map((m: any) => (m.content ?? "").slice(0, 150));
             return {
               handle: a.handle,
               displayName: a.handle,

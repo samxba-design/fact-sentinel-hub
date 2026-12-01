@@ -81,7 +81,7 @@ export default function ApprovedTemplatesPage() {
       setDialogOpen(false);
       setEditingTemplate(null);
       fetchTemplates();
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setSaving(false);

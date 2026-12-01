@@ -222,7 +222,7 @@ export default function IntegrationsTab() {
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
       window.location.href = data.url;
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error connecting Google", description: err.message, variant: "destructive" });
       setConnectingGoogle(false);
     }
@@ -271,7 +271,7 @@ export default function IntegrationsTab() {
         return next;
       });
       toast({ title: `${integration.label} configured!` });
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setSaving(false);
@@ -287,7 +287,7 @@ export default function IntegrationsTab() {
         .eq("provider", integration.id);
       setStoredIntegrations(prev => ({ ...prev, [integration.id]: false }));
       toast({ title: `${integration.label} disconnected` });
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     }
   };

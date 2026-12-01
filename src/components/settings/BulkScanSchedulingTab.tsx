@@ -63,7 +63,7 @@ export default function BulkScanSchedulingTab() {
       supabase.from("scan_runs").select("id", { count: "exact", head: true }).eq("org_id", currentOrg.id).eq("status", "completed"),
     ]).then(([sourcesRes, profileRes, lastScanRes, countRes]) => {
       const sources = sourcesRes.data || [];
-      const settings = (profileRes.data?.settings as Record<string, unknown>) || { /* noop */ };
+      const settings = (profileRes.data?.settings as Record<string, any>) || { /* noop */ };
       const scanSchedules = settings.scan_schedules || { /* noop */ };
       setMultiLangEnabled(settings.multi_language_detection ?? false);
       setAutoTranslate(settings.auto_translate ?? true);
@@ -104,7 +104,7 @@ export default function BulkScanSchedulingTab() {
         .maybeSingle();
 
       const newSettings = {
-        ...((existing?.settings as Record<string, unknown>) || { /* noop */ }),
+        ...((existing?.settings as Record<string, any>) || { /* noop */ }),
         scan_schedules: scanSchedules,
         multi_language_detection: multiLangEnabled,
         auto_translate: autoTranslate,
@@ -122,7 +122,7 @@ export default function BulkScanSchedulingTab() {
       }
 
       toast({ title: "Scan schedules saved" });
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setSaving(false);
